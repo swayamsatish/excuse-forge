@@ -22,7 +22,7 @@ Design & Tech Stack
 • Built with: Single-file HTML, CSS, and vanilla JavaScript (index.html) with zero external dependencies.
 • UI/UX Principles: Designed using a 60-30-10 dark-slate and warm-amber color hierarchy, 8px spacing rhythm, a single primary CTA (Forge Alibi →), and full mobile responsiveness (360px+ screens).
 
-How to Run Locally 
+How to Run Locally
 
 1. Clone or download this repository.
 2. Double-click index.html to open it in any web browser—no installation or server setup required.
