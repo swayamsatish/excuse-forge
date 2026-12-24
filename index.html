@@ -1,0 +1,1743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ExcuseForge</title>
+  <style>
+    :root {
+      /* 60-30-10 Palette */
+      --bg-canvas: #0B0F19;
+      --bg-surface: #131A2A;
+      --bg-surface-hover: #182135;
+      --bg-surface-subtle: rgba(248, 250, 252, 0.035);
+      --bg-surface-active: rgba(248, 250, 252, 0.09);
+
+      --text-primary: #F8FAFC;
+      --text-muted: #94A3B8;
+      --text-subtle: #64748B;
+
+      --accent-cta: #FBBF24;
+      --accent-cta-hover: #F59E0B;
+      --accent-cta-text: #0B0F19;
+
+      /* Semantic Status (calm, low-saturation) */
+      --status-ok-bg: rgba(16, 185, 129, 0.12);
+      --status-ok-text: #6EE7B7;
+      --status-ok-dot: #34D399;
+
+      --status-err-bg: rgba(239, 68, 68, 0.10);
+      --status-err-border: rgba(239, 68, 68, 0.24);
+      --status-err-text: #FCA5A5;
+      --status-err-strong: #F87171;
+
+      --status-warn-soft: rgba(248, 250, 252, 0.08);
+      --hairline: rgba(248, 250, 252, 0.065);
+      --hairline-strong: rgba(248, 250, 252, 0.13);
+
+      /* 8px Spacing Scale */
+      --space-1: 8px;
+      --space-2: 16px;
+      --space-3: 24px;
+      --space-4: 32px;
+      --space-5: 40px;
+      --space-6: 48px;
+
+      /* Radii */
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-pill: 999px;
+
+      /* Typography */
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: hidden;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+      padding: var(--space-4) var(--space-2) var(--space-6);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+    }
+
+    @media (min-width: 640px) {
+      .app {
+        padding: var(--space-6) var(--space-3) 64px;
+      }
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2);
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0;
+      font-size: 1.375rem;
+      font-weight: 650;
+      letter-spacing: -0.025em;
+      color: var(--text-primary);
+    }
+
+    .brand-mark {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background-color: var(--bg-surface);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-primary);
+      flex-shrink: 0;
+    }
+
+    .brand-subtitle {
+      margin: 0;
+      font-size: 0.875rem;
+      color: var(--text-muted);
+    }
+
+    .header-meta {
+      font-size: 0.75rem;
+      color: var(--text-subtle);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    /* Cards */
+    .card {
+      background-color: var(--bg-surface);
+      border-radius: var(--radius-lg);
+      padding: var(--space-2);
+    }
+
+    @media (min-width: 480px) {
+      .card {
+        padding: var(--space-3);
+      }
+    }
+
+    /* Composer / Controls */
+    .composer {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .field-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .option-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-1);
+    }
+
+    @media (min-width: 600px) {
+      .option-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+
+    .option-btn {
+      appearance: none;
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid transparent;
+      background-color: var(--bg-surface-subtle);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      line-height: 1.3;
+      text-align: center;
+      cursor: pointer;
+      transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+    }
+
+    .option-btn:hover {
+      background-color: var(--bg-surface-hover);
+      color: var(--text-primary);
+    }
+
+    .option-btn[aria-checked="true"] {
+      background-color: var(--bg-surface-active);
+      border-color: var(--hairline-strong);
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    /* Segmented Tone Toggle */
+    .tone-row {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+    }
+
+    @media (min-width: 540px) {
+      .tone-row {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .segmented {
+      display: inline-grid;
+      grid-template-columns: 1fr 1fr;
+      padding: 4px;
+      background-color: var(--bg-canvas);
+      border-radius: var(--radius-md);
+      width: 100%;
+    }
+
+    @media (min-width: 540px) {
+      .segmented {
+        width: auto;
+        min-width: 280px;
+      }
+    }
+
+    .segmented-btn {
+      appearance: none;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 8px 14px;
+      min-height: 36px;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 140ms ease, color 140ms ease;
+      white-space: nowrap;
+    }
+
+    .segmented-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .segmented-btn[aria-checked="true"] {
+      background-color: var(--bg-surface-active);
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    /* Action Bar */
+    .action-bar {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+      padding-top: var(--space-1);
+    }
+
+    @media (min-width: 500px) {
+      .action-bar {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .action-left {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      flex-wrap: wrap;
+    }
+
+    .action-right {
+      display: flex;
+      align-items: center;
+      gap: var(--space-1);
+      flex-wrap: wrap;
+    }
+
+    /* THE Single Primary CTA */
+    .btn-primary {
+      appearance: none;
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 12px 22px;
+      min-height: 46px;
+      background-color: var(--accent-cta);
+      color: var(--accent-cta-text);
+      font-family: inherit;
+      font-size: 0.9375rem;
+      font-weight: 650;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      transition: background-color 140ms ease, transform 100ms ease, opacity 140ms ease;
+    }
+
+    @media (min-width: 500px) {
+      .btn-primary {
+        width: auto;
+      }
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent-cta-hover);
+    }
+
+    .btn-primary:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.65;
+      cursor: wait;
+      transform: none;
+    }
+
+    /* Secondary & Subtle Buttons */
+    .btn-secondary {
+      appearance: none;
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-sm);
+      padding: 8px 14px;
+      min-height: 36px;
+      background-color: var(--bg-surface-subtle);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--bg-surface-active);
+      border-color: var(--hairline-strong);
+    }
+
+    .btn-secondary.is-copied {
+      background-color: var(--status-ok-bg);
+      border-color: rgba(16, 185, 129, 0.28);
+      color: var(--status-ok-text);
+    }
+
+    .btn-link {
+      appearance: none;
+      border: none;
+      background: transparent;
+      padding: 6px 4px;
+      min-height: 32px;
+      color: var(--text-subtle);
+      font-family: inherit;
+      font-size: 0.78125rem;
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: underline;
+      text-decoration-color: rgba(100, 116, 139, 0.45);
+      text-underline-offset: 3px;
+      transition: color 140ms ease, text-decoration-color 140ms ease;
+    }
+
+    .btn-link:hover {
+      color: var(--text-muted);
+      text-decoration-color: var(--text-muted);
+    }
+
+    .option-btn:focus-visible,
+    .segmented-btn:focus-visible,
+    .btn-primary:focus-visible,
+    .btn-secondary:focus-visible,
+    .btn-link:focus-visible,
+    .recent-item:focus-visible {
+      outline: 2px solid var(--text-primary);
+      outline-offset: 2px;
+    }
+
+    /* Output Stage */
+    .stage {
+      min-height: 180px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .state-panel {
+      display: none;
+    }
+
+    .state-panel.is-active {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+      animation: fadeUp 180ms ease-out;
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(4px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* State 1: Empty */
+    .empty-state {
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: var(--space-5) var(--space-3);
+      gap: var(--space-2);
+    }
+
+    .empty-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-md);
+      background-color: var(--bg-surface-subtle);
+      color: var(--text-subtle);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .empty-title {
+      margin: 0;
+      font-size: 0.9375rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .empty-copy {
+      margin: 0;
+      max-width: 420px;
+      font-size: 0.875rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+
+    /* State 2: Loading Skeleton */
+    .skeleton-line {
+      height: 14px;
+      border-radius: 6px;
+      background: linear-gradient(
+        90deg,
+        rgba(248, 250, 252, 0.04) 25%,
+        rgba(248, 250, 252, 0.09) 50%,
+        rgba(248, 250, 252, 0.04) 75%
+      );
+      background-size: 200% 100%;
+      animation: shimmer 1.1s linear infinite;
+    }
+
+    .skeleton-pill {
+      width: 112px;
+      height: 26px;
+      border-radius: var(--radius-pill);
+    }
+
+    .skeleton-score {
+      width: 96px;
+      height: 14px;
+    }
+
+    .skeleton-block {
+      height: 108px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(
+        90deg,
+        rgba(248, 250, 252, 0.03) 25%,
+        rgba(248, 250, 252, 0.075) 50%,
+        rgba(248, 250, 252, 0.03) 75%
+      );
+      background-size: 200% 100%;
+      animation: shimmer 1.1s linear infinite;
+    }
+
+    .skeleton-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-2);
+    }
+
+    @keyframes shimmer {
+      0% {
+        background-position: 200% 0;
+      }
+      100% {
+        background-position: -200% 0;
+      }
+    }
+
+    /* State 3: Success */
+    .result-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: var(--space-1);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      background-color: var(--status-ok-bg);
+      color: var(--status-ok-text);
+      font-size: 0.78125rem;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: var(--status-ok-dot);
+    }
+
+    .believability {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .believability strong {
+      color: var(--text-primary);
+      font-weight: 650;
+    }
+
+    .score-track {
+      width: 64px;
+      height: 5px;
+      border-radius: var(--radius-pill);
+      background-color: rgba(248, 250, 252, 0.08);
+      overflow: hidden;
+    }
+
+    .score-fill {
+      height: 100%;
+      border-radius: var(--radius-pill);
+      background-color: var(--status-ok-dot);
+      transition: width 260ms ease;
+    }
+
+    .result-section {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2);
+      flex-wrap: wrap;
+    }
+
+    .section-kicker {
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .message-box {
+      background-color: var(--bg-canvas);
+      border-radius: var(--radius-md);
+      padding: var(--space-2);
+      color: var(--text-primary);
+      font-size: 0.9375rem;
+      line-height: 1.6;
+      word-break: break-word;
+    }
+
+    @media (min-width: 480px) {
+      .message-box {
+        padding: 20px;
+      }
+    }
+
+    .context-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 0.75rem;
+      color: var(--text-subtle);
+    }
+
+    /* Simulated Proof Card */
+    .proof-card {
+      background-color: var(--bg-canvas);
+      border-radius: var(--radius-md);
+      padding: var(--space-2);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+    }
+
+    @media (min-width: 480px) {
+      .proof-card {
+        padding: 20px;
+      }
+    }
+
+    .proof-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .proof-source {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .proof-badge-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .proof-source-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .proof-source-title {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.3;
+    }
+
+    .proof-source-sub {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .proof-chip {
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background-color: var(--bg-surface);
+      color: var(--text-muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .proof-body {
+      font-size: 0.84375rem;
+      color: var(--text-primary);
+      line-height: 1.5;
+    }
+
+    .proof-metrics {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      padding-top: var(--space-2);
+      border-top: 1px solid var(--hairline);
+    }
+
+    @media (min-width: 520px) {
+      .proof-metrics {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    .metric {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .metric-label {
+      font-size: 0.6875rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-subtle);
+    }
+
+    .metric-value {
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+      font-family: var(--font-mono);
+    }
+
+    /* Proof visual bar (battery / congestion) */
+    .proof-meter {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .proof-meter-track {
+      flex: 1;
+      height: 6px;
+      border-radius: var(--radius-pill);
+      background-color: var(--bg-surface);
+      overflow: hidden;
+    }
+
+    .proof-meter-fill {
+      height: 100%;
+      border-radius: var(--radius-pill);
+      background-color: var(--text-muted);
+    }
+
+    .proof-meter-fill.is-critical {
+      background-color: var(--status-err-strong);
+    }
+
+    .proof-meter-label {
+      font-size: 0.75rem;
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .proof-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.71875rem;
+      color: var(--text-subtle);
+      font-family: var(--font-mono);
+    }
+
+    /* State 4: Error / Recovery */
+    .error-banner {
+      background-color: var(--status-err-bg);
+      border: 1px solid var(--status-err-border);
+      border-radius: var(--radius-md);
+      padding: var(--space-2);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+    }
+
+    @media (min-width: 520px) {
+      .error-banner {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        padding: 20px;
+      }
+    }
+
+    .error-content {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .error-icon {
+      color: var(--status-err-strong);
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .error-title {
+      margin: 0 0 2px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--status-err-text);
+    }
+
+    .error-copy {
+      margin: 0;
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+    }
+
+    /* Recent Alibis Drawer */
+    .recent {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+    }
+
+    .recent-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2);
+    }
+
+    .recent-title {
+      margin: 0;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .recent-count {
+      font-size: 0.75rem;
+      color: var(--text-subtle);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .recent-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-1);
+    }
+
+    .recent-item {
+      appearance: none;
+      width: 100%;
+      border: 1px solid transparent;
+      border-radius: var(--radius-md);
+      background-color: var(--bg-surface);
+      padding: 14px 16px;
+      color: inherit;
+      font-family: inherit;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      transition: background-color 140ms ease, border-color 140ms ease;
+    }
+
+    .recent-item:hover {
+      background-color: var(--bg-surface-hover);
+    }
+
+    .recent-item.is-selected {
+      background-color: var(--bg-surface-hover);
+      border-color: var(--hairline-strong);
+    }
+
+    .recent-item-main {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .recent-item-title {
+      font-size: 0.875rem;
+      font-weight: 550;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .recent-item-sub {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .recent-item-meta {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 2px;
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .recent-score {
+      font-size: 0.78125rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .recent-time {
+      font-size: 0.6875rem;
+      color: var(--text-subtle);
+      font-family: var(--font-mono);
+    }
+
+    .recent-empty {
+      margin: 0;
+      font-size: 0.8125rem;
+      color: var(--text-subtle);
+      padding: 4px 0;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .state-panel.is-active,
+      .skeleton-line,
+      .skeleton-block {
+        animation: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <!-- Header -->
+    <header class="header">
+      <div class="brand">
+        <h1 class="brand-title">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3l7 4v5c0 5-3.5 8.5-7 9-3.5-.5-7-4-7-9V7l7-4z"></path>
+              <path d="M9.5 12l1.8 1.8L15 10"></path>
+            </svg>
+          </span>
+          ExcuseForge
+        </h1>
+        <p class="brand-subtitle">Craft a calm message and matching proof card in one click.</p>
+      </div>
+      <div class="header-meta" id="liveClock" aria-label="Current time">--:--</div>
+    </header>
+
+    <!-- Controls Card -->
+    <section class="card composer" aria-label="Alibi settings">
+      <div class="field">
+        <span class="field-label" id="targetLabel">Target</span>
+        <div class="option-grid" role="radiogroup" aria-labelledby="targetLabel" id="targetGroup">
+          <button type="button" class="option-btn" role="radio" aria-checked="true" data-value="Strict Parent">Strict Parent</button>
+          <button type="button" class="option-btn" role="radio" aria-checked="false" data-value="Coach / Mentor">Coach / Mentor</button>
+          <button type="button" class="option-btn" role="radio" aria-checked="false" data-value="Teacher">Teacher</button>
+          <button type="button" class="option-btn" role="radio" aria-checked="false" data-value="Impatient Friend">Impatient Friend</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="field-label" id="situationLabel">Situation</span>
+        <div class="option-grid" role="radiogroup" aria-labelledby="situationLabel" id="situationGroup">
+          <button type="button" class="option-btn" role="radio" aria-checked="true" data-value="Running 20 mins late">Running 20 mins late</button>
+          <button type="button" class="option-btn" role="radio" aria-checked="false" data-value="Forgot to reply">Forgot to reply</button>
+          <button type="button" class="option-btn" role="radio" aria-checked="false" data-value="Missed practice / class">Missed practice / class</button>
+          <button type="button" class="option-btn" role="radio" aria-checked="false" data-value="Can't make it today">Can't make it today</button>
+        </div>
+      </div>
+
+      <div class="tone-row">
+        <span class="field-label" id="toneLabel">Tone</span>
+        <div class="segmented" role="radiogroup" aria-labelledby="toneLabel" id="toneGroup">
+          <button type="button" class="segmented-btn" role="radio" aria-checked="true" data-value="Safe & Realistic">Safe &amp; Realistic</button>
+          <button type="button" class="segmented-btn" role="radio" aria-checked="false" data-value="Dramatic">Dramatic</button>
+        </div>
+      </div>
+
+      <div class="action-bar">
+        <div class="action-left">
+          <button type="button" class="btn-primary" id="forgeBtn">
+            <span>Forge Alibi</span>
+            <span aria-hidden="true">&rarr;</span>
+          </button>
+        </div>
+        <div class="action-right">
+          <button type="button" class="btn-secondary" id="resetBtn">Reset</button>
+          <button type="button" class="btn-link" id="glitchBtn">Simulate Network Glitch</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Output Stage (4 Explicit UI States) -->
+    <section class="card stage" aria-live="polite" aria-atomic="true">
+      <!-- State 1: Empty -->
+      <div class="state-panel empty-state is-active" id="stateEmpty">
+        <div class="empty-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="4" width="16" height="16" rx="3"></rect>
+            <path d="M8 10h8"></path>
+            <path d="M8 14h5"></path>
+          </svg>
+        </div>
+        <h2 class="empty-title">Ready to generate</h2>
+        <p class="empty-copy">No alibi forged yet — choose a target and situation above to generate a message and proof screen.</p>
+      </div>
+
+      <!-- State 2: Loading -->
+      <div class="state-panel" id="stateLoading" aria-label="Generating alibi">
+        <div class="skeleton-row">
+          <div class="skeleton-line skeleton-pill"></div>
+          <div class="skeleton-line skeleton-score"></div>
+        </div>
+        <div class="skeleton-block"></div>
+        <div class="skeleton-block" style="height: 132px;"></div>
+      </div>
+
+      <!-- State 3: Success -->
+      <div class="state-panel" id="stateSuccess">
+        <div class="result-head">
+          <span class="status-pill">
+            <span class="status-dot" aria-hidden="true"></span>
+            Alibi Ready
+          </span>
+          <div class="believability">
+            <span>Believability</span>
+            <div class="score-track" aria-hidden="true">
+              <div class="score-fill" id="scoreFill" style="width: 92%;"></div>
+            </div>
+            <strong id="scoreValue">92%</strong>
+          </div>
+        </div>
+
+        <div class="result-section">
+          <div class="section-head">
+            <span class="section-kicker">Ready-to-send message</span>
+            <button type="button" class="btn-secondary" id="copyBtn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+              <span id="copyBtnLabel">Copy Message</span>
+            </button>
+          </div>
+          <div class="message-box" id="messageText"></div>
+          <div class="context-tags" id="contextSummary"></div>
+        </div>
+
+        <div class="result-section">
+          <span class="section-kicker">Simulated proof card</span>
+          <div class="proof-card" id="proofCard"></div>
+        </div>
+      </div>
+
+      <!-- State 4: Error / Recovery -->
+      <div class="state-panel" id="stateError" role="alert">
+        <div class="error-banner">
+          <div class="error-content">
+            <span class="error-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="8" x2="12" y2="12"></line>
+                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+              </svg>
+            </span>
+            <div>
+              <h2 class="error-title">Could not generate proof card — check selection and retry</h2>
+              <p class="error-copy" id="errorDetail">Temporary connection interruption while composing the timestamped proof preview.</p>
+            </div>
+          </div>
+          <button type="button" class="btn-secondary" id="retryBtn">Try Again</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Recent Alibis Drawer -->
+    <section class="recent" aria-label="Recent alibis">
+      <div class="recent-head">
+        <h2 class="recent-title">Recent Alibis</h2>
+        <span class="recent-count" id="recentCount">0 / 4 saved</span>
+      </div>
+      <div class="recent-list" id="recentList">
+        <p class="recent-empty">Your last 4 generated alibis will appear here for quick switching.</p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "excuseforge_recent_v1";
+      const MAX_RECENT = 4;
+      const LOADING_MS = 500;
+
+      const state = {
+        target: "Strict Parent",
+        situation: "Running 20 mins late",
+        tone: "Safe & Realistic",
+        currentId: null,
+        isLoading: false,
+        loadingTimer: null,
+        copyTimer: null,
+        recent: []
+      };
+
+      // Proof card templates
+      const PROOF_TEMPLATES = {
+        metro: {
+          kind: "metro",
+          title: "Namma Metro — Green Line Advisory",
+          subtitle: "BMRCL Service Operations",
+          chip: "Signal Delay",
+          body: "Trains between Majestic and Indiranagar corridor interchange are holding briefly due to a signalling reset. Expected headway adjustment is 18–22 minutes.",
+          meterLabel: "Corridor delay · 18 min",
+          meterPct: 74,
+          critical: false,
+          icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="15" rx="3"></rect><path d="M4 11h16"></path><path d="M8 15h.01"></path><path d="M16 15h.01"></path><path d="M8 18l-2 3"></path><path d="M16 18l2 3"></path></svg>`,
+          metrics: (ts) => [
+            { label: "Line Status", value: "DELAYED" },
+            { label: "Est. Delay", value: "+18 min" },
+            { label: "Updated", value: ts.timeShort }
+          ],
+          refPrefix: "BMRCL-GL"
+        },
+        battery: {
+          kind: "battery",
+          title: "System Power — Auto-Shutdown",
+          subtitle: "Device Battery Diagnostics",
+          chip: "1% Critical",
+          body: "Device entered low-power protection and powered off to preserve battery health. Incoming messages and notifications were queued until power was restored.",
+          meterLabel: "Battery level · 1%",
+          meterPct: 6,
+          critical: true,
+          icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="18" height="10" rx="2"></rect><line x1="22" y1="11" x2="22" y2="13"></line><line x1="6" y1="10" x2="6" y2="14"></line></svg>`,
+          metrics: (ts) => [
+            { label: "Last Charge", value: "1%" },
+            { label: "State", value: "OFFLINE" },
+            { label: "Logged At", value: ts.timeShort }
+          ],
+          refPrefix: "PWR-LOG"
+        },
+        traffic: {
+          kind: "traffic",
+          title: "Outer Ring Road — Heavy Traffic ETA",
+          subtitle: "Live Corridor Navigation",
+          chip: "Congestion",
+          body: "Slow-moving traffic reported near the Bellandur–Silk Board stretch following lane narrowing. Alternate routes are adding 20–25 minutes to current ETA.",
+          meterLabel: "Congestion · Severe",
+          meterPct: 86,
+          critical: true,
+          icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17H3v-5l2-5h14l2 5v5h-2"></path><circle cx="7.5" cy="17.5" r="2.5"></circle><circle cx="16.5" cy="17.5" r="2.5"></circle><path d="M10 17h4"></path></svg>`,
+          metrics: (ts) => [
+            { label: "Delay", value: "+22 min" },
+            { label: "Avg Speed", value: "9 km/h" },
+            { label: "Updated", value: ts.timeShort }
+          ],
+          refPrefix: "ORR-ETA"
+        }
+      };
+
+      // Tailored copy matrix: Target -> Situation -> Tone -> { text, proof, score }
+      const ALIBI_LIBRARY = {
+        "Strict Parent": {
+          "Running 20 mins late": {
+            "Safe & Realistic": {
+              text: "Hey, just letting you know I’m running about 20 minutes behind. Outer Ring Road is completely backed up right now—I’m safe and already on the way, will message the moment I reach.",
+              proof: "traffic",
+              score: 94
+            },
+            "Dramatic": {
+              text: "I left on time, I promise, but the Green Line just froze completely for a signal reset and nobody is moving. I’m standing in the crowd watching the clock tick—should reach in 20.",
+              proof: "metro",
+              score: 79
+            }
+          },
+          "Forgot to reply": {
+            "Safe & Realistic": {
+              text: "Sorry I missed your text earlier—my phone hit 1% and auto-shut down before I could reply. Just got it plugged back in now. Everything is totally fine on my end.",
+              proof: "battery",
+              score: 91
+            },
+            "Dramatic": {
+              text: "My phone literally died mid-reply at 1% and refused to wake back up until I found a charger. I was panicking thinking you’d be worried—calling you in two minutes.",
+              proof: "battery",
+              score: 74
+            }
+          },
+          "Missed practice / class": {
+            "Safe & Realistic": {
+              text: "I ended up missing the session today because Namma Metro had a signal delay and I wouldn’t have reached before it wrapped up. I’ve already noted what I missed so I can catch up tonight.",
+              proof: "metro",
+              score: 88
+            },
+            "Dramatic": {
+              text: "I tried so hard to make it, but the entire Green Line corridor stalled right as I boarded and by the time doors opened the session was basically over. I feel awful about it—making it up properly.",
+              proof: "metro",
+              score: 71
+            }
+          },
+          "Can't make it today": {
+            "Safe & Realistic": {
+              text: "I won’t be able to make it today—traffic on Outer Ring Road has barely moved in half an hour and I wouldn’t get back at a reasonable time. Let’s reschedule for tomorrow so I can be there properly.",
+              proof: "traffic",
+              score: 86
+            },
+            "Dramatic": {
+              text: "Everything conspired against today—Outer Ring Road is practically a parking lot and my cab ETA keeps jumping every five minutes. It genuinely makes zero sense to risk getting stuck out there tonight.",
+              proof: "traffic",
+              score: 68
+            }
+          }
+        },
+        "Coach / Mentor": {
+          "Running 20 mins late": {
+            "Safe & Realistic": {
+              text: "Heads up—I’m running about 20 minutes late due to a Namma Metro Green Line signal delay. I’ll join quietly as soon as I arrive and jump straight into warm-up.",
+              proof: "metro",
+              score: 93
+            },
+            "Dramatic": {
+              text: "Stuck inside a dead-stop Green Line train because of a signal reset. Literally doing mental drills while we wait for clearance—will jog straight in the second I’m out.",
+              proof: "metro",
+              score: 76
+            }
+          },
+          "Forgot to reply": {
+            "Safe & Realistic": {
+              text: "Apologies for the late response—my phone shut off at 1% battery and didn’t sync messages until just now. Saw your note and I’m all set for the next step.",
+              proof: "battery",
+              score: 90
+            },
+            "Dramatic": {
+              text: "So sorry—my phone abruptly powered off at 1% right after I opened your message, so I completely disappeared off the grid. Just revived it and I’m locking in everything you asked for.",
+              proof: "battery",
+              score: 73
+            }
+          },
+          "Missed practice / class": {
+            "Safe & Realistic": {
+              text: "Sorry I missed today’s session. Heavy congestion on Outer Ring Road pushed my ETA past the start window, so I didn’t want to disrupt halfway through. Please share any drills I should log solo.",
+              proof: "traffic",
+              score: 87
+            },
+            "Dramatic": {
+              text: "I left with plenty of buffer, then Outer Ring Road completely locked up—average speed dropped to 9 km/h. Watching the whole session slip past from the back of a cab was brutal. Ready to put in double work next time.",
+              proof: "traffic",
+              score: 69
+            }
+          },
+          "Can't make it today": {
+            "Safe & Realistic": {
+              text: "I need to sit out today’s meeting—there’s a prolonged signal delay on my commute line and I can’t make the slot reliably. Happy to send a written update and catch up tomorrow.",
+              proof: "metro",
+              score: 85
+            },
+            "Dramatic": {
+              text: "My entire transit route collapsed with a cascading Green Line signal fault, and there’s no realistic way I’ll make it before we wrap. I’ll send notes tonight so we don’t lose momentum.",
+              proof: "metro",
+              score: 67
+            }
+          }
+        },
+        "Teacher": {
+          "Running 20 mins late": {
+            "Safe & Realistic": {
+              text: "Hi, apologies for the delay—I’m running about 20 minutes late because of heavy traffic along Outer Ring Road. I’ll take a seat quietly once I arrive.",
+              proof: "traffic",
+              score: 92
+            },
+            "Dramatic": {
+              text: "So sorry to message like this, but Outer Ring Road is completely gridlocked after a lane closure and traffic is crawling at single-digit speed. I’m hurrying as fast as humanly possible.",
+              proof: "traffic",
+              score: 75
+            }
+          },
+          "Forgot to reply": {
+            "Safe & Realistic": {
+              text: "Apologies for missing your message earlier. My phone went into 1% auto-shutdown and only just powered back on. I’ve reviewed the instructions and will follow up promptly.",
+              proof: "battery",
+              score: 91
+            },
+            "Dramatic": {
+              text: "My sincerest apologies—my phone unexpectedly shut down at 1% battery right before my reply went through, and I lost access to my messages completely. Just got it back online now.",
+              proof: "battery",
+              score: 72
+            }
+          },
+          "Missed practice / class": {
+            "Safe & Realistic": {
+              text: "Sorry for missing today’s class. A signal delay on the Namma Metro Green Line held trains back and I wouldn’t have reached before dismissal. I’ll review the notes from a classmate.",
+              proof: "metro",
+              score: 89
+            },
+            "Dramatic": {
+              text: "I genuinely planned to be in the front row today, but the Green Line halted indefinitely for a signal reset and trapped everyone on the platform. I’ll catch up on every single topic tonight.",
+              proof: "metro",
+              score: 70
+            }
+          },
+          "Can't make it today": {
+            "Safe & Realistic": {
+              text: "Apologies, I won’t be able to attend today due to severe congestion along Outer Ring Road affecting my commute. I’ll make sure to complete the readings and submit anything due on time.",
+              proof: "traffic",
+              score: 86
+            },
+            "Dramatic": {
+              text: "Unfortunately today is completely derailed—Outer Ring Road is at a virtual standstill and the ETA keeps climbing every few minutes. I’m already reviewing the material from home so I don’t fall behind.",
+              proof: "traffic",
+              score: 68
+            }
+          }
+        },
+        "Impatient Friend": {
+          "Running 20 mins late": {
+            "Safe & Realistic": {
+              text: "My bad—running about 20 mins behind. Outer Ring Road is crawling right now. Order yourself something if you want, I’m genuinely moving your way.",
+              proof: "traffic",
+              score: 93
+            },
+            "Dramatic": {
+              text: "Bro I swear I’m not flaking—Outer Ring Road is literally a parking lot and my map says 9 km/h. I’m trapped in slow motion, save me a seat and I owe you coffee.",
+              proof: "traffic",
+              score: 81
+            }
+          },
+          "Forgot to reply": {
+            "Safe & Realistic": {
+              text: "Sorry for ghosting—phone died at 1% and took forever to turn back on. Just saw your texts, I’m back now.",
+              proof: "battery",
+              score: 92
+            },
+            "Dramatic": {
+              text: "I am SO sorry, my phone dramatically flatlined at 1% mid-typing and held my replies hostage until I found a charger. I’m alive and replying for real now.",
+              proof: "battery",
+              score: 78
+            }
+          },
+          "Missed practice / class": {
+            "Safe & Realistic": {
+              text: "Totally missed it—Green Line had a signal delay and I got held up past start time. Catch me up on what happened later?",
+              proof: "metro",
+              score: 88
+            },
+            "Dramatic": {
+              text: "The Green Line chose chaos today and froze for a signal reset right when I needed it most. Missed the whole thing by minutes—tell me I didn’t miss the best part.",
+              proof: "metro",
+              score: 76
+            }
+          },
+          "Can't make it today": {
+            "Safe & Realistic": {
+              text: "Hey, I have to bail today—stuck with a Green Line signal delay and it’s not clearing fast enough. Let’s do tomorrow instead, first round’s on me.",
+              proof: "metro",
+              score: 85
+            },
+            "Dramatic": {
+              text: "I have terrible news: the Green Line is in full signal-reset meltdown and there is zero chance I make it before you’re over waiting. Reschedule for tomorrow and I’ll actually show up early.",
+              proof: "metro",
+              score: 72
+            }
+          }
+        }
+      };
+
+      // DOM refs
+      const liveClockEl = document.getElementById("liveClock");
+      const targetGroup = document.getElementById("targetGroup");
+      const situationGroup = document.getElementById("situationGroup");
+      const toneGroup = document.getElementById("toneGroup");
+      const forgeBtn = document.getElementById("forgeBtn");
+      const resetBtn = document.getElementById("resetBtn");
+      const glitchBtn = document.getElementById("glitchBtn");
+      const retryBtn = document.getElementById("retryBtn");
+      const copyBtn = document.getElementById("copyBtn");
+      const copyBtnLabel = document.getElementById("copyBtnLabel");
+
+      const panels = {
+        empty: document.getElementById("stateEmpty"),
+        loading: document.getElementById("stateLoading"),
+        success: document.getElementById("stateSuccess"),
+        error: document.getElementById("stateError")
+      };
+
+      const scoreValueEl = document.getElementById("scoreValue");
+      const scoreFillEl = document.getElementById("scoreFill");
+      const messageTextEl = document.getElementById("messageText");
+      const contextSummaryEl = document.getElementById("contextSummary");
+      const proofCardEl = document.getElementById("proofCard");
+      const errorDetailEl = document.getElementById("errorDetail");
+
+      const recentListEl = document.getElementById("recentList");
+      const recentCountEl = document.getElementById("recentCount");
+
+      function formatTimestamp(date) {
+        const d = date instanceof Date ? date : new Date(date);
+        const timeShort = d.toLocaleTimeString([], {
+          hour: "2-digit",
+          minute: "2-digit"
+        });
+        const timeFull = d.toLocaleTimeString([], {
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit"
+        });
+        const dateLabel = d.toLocaleDateString([], {
+          day: "2-digit",
+          month: "short",
+          year: "numeric"
+        });
+        return { timeShort, timeFull, dateLabel, iso: d.toISOString() };
+      }
+
+      function updateClock() {
+        const now = formatTimestamp(new Date());
+        liveClockEl.textContent = `${now.dateLabel} · ${now.timeShort}`;
+      }
+
+      function setRadioValue(groupEl, value) {
+        const buttons = groupEl.querySelectorAll("[role='radio']");
+        buttons.forEach((btn) => {
+          btn.setAttribute("aria-checked", String(btn.dataset.value === value));
+        });
+      }
+
+      function bindRadioGroup(groupEl, key) {
+        groupEl.addEventListener("click", (e) => {
+          const btn = e.target.closest("[role='radio']");
+          if (!btn) return;
+          state[key] = btn.dataset.value;
+          setRadioValue(groupEl, state[key]);
+        });
+      }
+
+      function showPanel(name) {
+        Object.keys(panels).forEach((key) => {
+          panels[key].classList.toggle("is-active", key === name);
+        });
+      }
+
+      function makeRefId(prefix, date) {
+        const hh = String(date.getHours()).padStart(2, "0");
+        const mm = String(date.getMinutes()).padStart(2, "0");
+        const ss = String(date.getSeconds()).padStart(2, "0");
+        return `${prefix}-${hh}${mm}${ss}`;
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function renderProofCard(entry) {
+        const tpl = PROOF_TEMPLATES[entry.proofKind] || PROOF_TEMPLATES.traffic;
+        const ts = formatTimestamp(new Date(entry.createdAt));
+        const metricsHtml = tpl
+          .metrics(ts)
+          .map(
+            (m) => `
+              <div class="metric">
+                <span class="metric-label">${escapeHtml(m.label)}</span>
+                <span class="metric-value">${escapeHtml(m.value)}</span>
+              </div>`
+          )
+          .join("");
+
+        proofCardEl.innerHTML = `
+          <div class="proof-top">
+            <div class="proof-source">
+              <span class="proof-badge-icon" aria-hidden="true">${tpl.icon}</span>
+              <div class="proof-source-text">
+                <span class="proof-source-title">${escapeHtml(tpl.title)}</span>
+                <span class="proof-source-sub">${escapeHtml(tpl.subtitle)}</span>
+              </div>
+            </div>
+            <span class="proof-chip">${escapeHtml(tpl.chip)}</span>
+          </div>
+          <div class="proof-body">${escapeHtml(tpl.body)}</div>
+          <div class="proof-meter">
+            <div class="proof-meter-track" aria-hidden="true">
+              <div class="proof-meter-fill ${tpl.critical ? "is-critical" : ""}" style="width: ${tpl.meterPct}%;"></div>
+            </div>
+            <span class="proof-meter-label">${escapeHtml(tpl.meterLabel)}</span>
+          </div>
+          <div class="proof-metrics">${metricsHtml}</div>
+          <div class="proof-foot">
+            <span>${escapeHtml(ts.dateLabel)} · ${escapeHtml(ts.timeFull)}</span>
+            <span>REF ${escapeHtml(entry.refId)}</span>
+          </div>
+        `;
+      }
+
+      function renderSuccess(entry) {
+        state.currentId = entry.id;
+        scoreValueEl.textContent = `${entry.score}%`;
+        scoreFillEl.style.width = `${entry.score}%`;
+        messageTextEl.textContent = entry.text;
+        contextSummaryEl.innerHTML = `
+          <span>${escapeHtml(entry.target)}</span>
+          <span aria-hidden="true">&middot;</span>
+          <span>${escapeHtml(entry.situation)}</span>
+          <span aria-hidden="true">&middot;</span>
+          <span>${escapeHtml(entry.tone)}</span>
+        `;
+        renderProofCard(entry);
+        resetCopyButton();
+        showPanel("success");
+        renderRecent();
+      }
+
+      function renderRecent() {
+        recentCountEl.textContent = `${state.recent.length} / ${MAX_RECENT} saved`;
+        if (state.recent.length === 0) {
+          recentListEl.innerHTML = `<p class="recent-empty">Your last 4 generated alibis will appear here for quick switching.</p>`;
+          return;
+        }
+
+        recentListEl.innerHTML = state.recent
+          .map((item) => {
+            const ts = formatTimestamp(new Date(item.createdAt));
+            const selected = item.id === state.currentId ? "is-selected" : "";
+            return `
+              <button type="button" class="recent-item ${selected}" data-id="${escapeHtml(item.id)}">
+                <div class="recent-item-main">
+                  <span class="recent-item-title">${escapeHtml(item.target)} &middot; ${escapeHtml(item.situation)}</span>
+                  <span class="recent-item-sub">${escapeHtml(item.tone)} &middot; ${escapeHtml(PROOF_TEMPLATES[item.proofKind].chip)}</span>
+                </div>
+                <div class="recent-item-meta">
+                  <span class="recent-score">${item.score}%</span>
+                  <span class="recent-time">${escapeHtml(ts.timeShort)}</span>
+                </div>
+              </button>`;
+          })
+          .join("");
+      }
+
+      function loadRecent() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            state.recent = parsed.slice(0, MAX_RECENT);
+          }
+        } catch (_err) {
+          state.recent = [];
+        }
+      }
+
+      function saveRecent() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state.recent.slice(0, MAX_RECENT)));
+        } catch (_err) {
+          // Ignore storage quota / privacy mode errors
+        }
+      }
+
+      function setLoading(loading) {
+        state.isLoading = loading;
+        forgeBtn.disabled = loading;
+      }
+
+      function forgeAlibi(options = {}) {
+        const simulateError = Boolean(options.simulateError);
+
+        if (state.loadingTimer) {
+          clearTimeout(state.loadingTimer);
+          state.loadingTimer = null;
+        }
+
+        setLoading(true);
+        showPanel("loading");
+
+        state.loadingTimer = setTimeout(() => {
+          setLoading(false);
+          state.loadingTimer = null;
+
+          const entryData =
+            ALIBI_LIBRARY[state.target] &&
+            ALIBI_LIBRARY[state.target][state.situation] &&
+            ALIBI_LIBRARY[state.target][state.situation][state.tone];
+
+          if (simulateError || !entryData) {
+            errorDetailEl.textContent = simulateError
+              ? "Simulated network glitch while fetching the timestamped proof preview. Your selections are preserved."
+              : "Invalid target or situation selection. Please re-select and try again.";
+            showPanel("error");
+            return;
+          }
+
+          const now = new Date();
+          const tpl = PROOF_TEMPLATES[entryData.proof] || PROOF_TEMPLATES.traffic;
+          const entry = {
+            id: `${now.getTime()}-${Math.random().toString(36).slice(2, 6)}`,
+            target: state.target,
+            situation: state.situation,
+            tone: state.tone,
+            text: entryData.text,
+            proofKind: entryData.proof,
+            score: entryData.score,
+            refId: makeRefId(tpl.refPrefix, now),
+            createdAt: now.toISOString()
+          };
+
+          state.recent = [entry, ...state.recent].slice(0, MAX_RECENT);
+          saveRecent();
+          renderSuccess(entry);
+        }, LOADING_MS);
+      }
+
+      function resetView() {
+        if (state.loadingTimer) {
+          clearTimeout(state.loadingTimer);
+          state.loadingTimer = null;
+        }
+        setLoading(false);
+        state.currentId = null;
+        state.target = "Strict Parent";
+        state.situation = "Running 20 mins late";
+        state.tone = "Safe & Realistic";
+        setRadioValue(targetGroup, state.target);
+        setRadioValue(situationGroup, state.situation);
+        setRadioValue(toneGroup, state.tone);
+        resetCopyButton();
+        showPanel("empty");
+        renderRecent();
+      }
+
+      function resetCopyButton() {
+        if (state.copyTimer) {
+          clearTimeout(state.copyTimer);
+          state.copyTimer = null;
+        }
+        copyBtn.classList.remove("is-copied");
+        copyBtnLabel.textContent = "Copy Message";
+      }
+
+      async function copyMessage() {
+        const text = messageTextEl.textContent.trim();
+        if (!text) return;
+
+        let copied = false;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          try {
+            await navigator.clipboard.writeText(text);
+            copied = true;
+          } catch (_err) {
+            copied = false;
+          }
+        }
+
+        if (!copied) {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.setAttribute("readonly", "");
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            copied = document.execCommand("copy");
+          } catch (_err) {
+            copied = false;
+          }
+          document.body.removeChild(ta);
+        }
+
+        if (copied) {
+          copyBtn.classList.add("is-copied");
+          copyBtnLabel.textContent = "Copied";
+          if (state.copyTimer) clearTimeout(state.copyTimer);
+          state.copyTimer = setTimeout(resetCopyButton, 1800);
+        }
+      }
+
+      // Wire events
+      bindRadioGroup(targetGroup, "target");
+      bindRadioGroup(situationGroup, "situation");
+      bindRadioGroup(toneGroup, "tone");
+
+      forgeBtn.addEventListener("click", () => forgeAlibi());
+      resetBtn.addEventListener("click", resetView);
+      glitchBtn.addEventListener("click", () => forgeAlibi({ simulateError: true }));
+      retryBtn.addEventListener("click", () => forgeAlibi());
+      copyBtn.addEventListener("click", copyMessage);
+
+      recentListEl.addEventListener("click", (e) => {
+        const btn = e.target.closest(".recent-item");
+        if (!btn) return;
+        const found = state.recent.find((item) => item.id === btn.dataset.id);
+        if (!found) return;
+        state.target = found.target;
+        state.situation = found.situation;
+        state.tone = found.tone;
+        setRadioValue(targetGroup, state.target);
+        setRadioValue(situationGroup, state.situation);
+        setRadioValue(toneGroup, state.tone);
+        renderSuccess(found);
+      });
+
+      // Boot
+      updateClock();
+      setInterval(updateClock, 15000);
+      loadRecent();
+      renderRecent();
+    })();
+  </script>
+</body>
+</html>
