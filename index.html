@@ -1413,6 +1413,24 @@
       gap: var(--space-2);
     }
 
+    .recent-head-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .recent-clear-btn {
+      min-height: auto;
+      padding: 2px 4px;
+      font-size: 0.75rem;
+    }
+
+    .recent-clear-btn:disabled {
+      opacity: 0.38;
+      cursor: default;
+      text-decoration: none;
+    }
+
     .recent-title {
       margin: 0;
       font-size: 0.75rem;
@@ -1674,7 +1692,10 @@
     <section class="recent" aria-label="Recent alibis">
       <div class="recent-head">
         <h2 class="recent-title">Recent Alibis</h2>
-        <span class="recent-count" id="recentCount">0 / 4 saved</span>
+        <div class="recent-head-actions">
+          <span class="recent-count" id="recentCount">0 / 4 saved</span>
+          <button type="button" class="btn-link recent-clear-btn" id="clearRecentBtn" disabled>Clear</button>
+        </div>
       </div>
       <div class="recent-list" id="recentList">
         <p class="recent-empty">Your last 4 generated alibis will appear here for quick switching.</p>
@@ -1963,6 +1984,7 @@
 
       const recentListEl = document.getElementById("recentList");
       const recentCountEl = document.getElementById("recentCount");
+      const clearRecentBtn = document.getElementById("clearRecentBtn");
 
       function formatTimestamp(date) {
         const d = date instanceof Date ? date : new Date(date);
@@ -2474,6 +2496,7 @@
 
       function renderRecent() {
         recentCountEl.textContent = `${state.recent.length} / ${MAX_RECENT} saved`;
+        clearRecentBtn.disabled = state.recent.length === 0;
         if (state.recent.length === 0) {
           recentListEl.innerHTML = `<p class="recent-empty">Your last 4 generated alibis will appear here for quick switching.</p>`;
           return;
@@ -2576,6 +2599,17 @@
         }, LOADING_MS);
       }
 
+      function clearRecent() {
+        state.recent = [];
+        state.currentId = null;
+        try {
+          localStorage.removeItem(STORAGE_KEY);
+        } catch (_err) {
+          // Ignore storage errors
+        }
+        renderRecent();
+      }
+
       function resetView() {
         if (state.loadingTimer) {
           clearTimeout(state.loadingTimer);
@@ -2583,7 +2617,6 @@
         }
         clearBatteryCountdown();
         setLoading(false);
-        state.currentId = null;
         state.target = "Strict Parent";
         state.situation = "Running 20 mins late";
         state.tone = "Safe & Realistic";
@@ -2592,7 +2625,7 @@
         setRadioValue(toneGroup, state.tone);
         resetCopyButton();
         showPanel("empty");
-        renderRecent();
+        clearRecent();
       }
 
       function resetCopyButton() {
@@ -2652,6 +2685,7 @@
       glitchBtn.addEventListener("click", () => forgeAlibi({ simulateError: true }));
       retryBtn.addEventListener("click", () => forgeAlibi());
       copyBtn.addEventListener("click", copyMessage);
+      clearRecentBtn.addEventListener("click", clearRecent);
 
       recentListEl.addEventListener("click", (e) => {
         const btn = e.target.closest(".recent-item");
